@@ -58,11 +58,11 @@ install-examples:
 	chmod 755 $(DESTDIR)$(DOC_LOC)/examples/shed_awesome/transient
 
 uninstall:
-	rm -vf $(DESTDIR)$(BIN_LOC)/shed
-	rm -vf $(DESTDIR)$(BIN_LOC)/shedc
-	rm -vf $(DESTDIR)$(DOC_LOC)/shed.rc
-	rm -vf $(DESTDIR)$(MAN_LOC)/shed.1
-	rm -vr $(DESTDIR)$(DOC_LOC)/examples
+	rm -vf  $(DESTDIR)$(BIN_LOC)/shed
+	rm -vf  $(DESTDIR)$(BIN_LOC)/shedc
+	rm -vf  $(DESTDIR)$(DOC_LOC)/shed.rc
+	rm -vf  $(DESTDIR)$(MAN_LOC)/shed.1
+	rm -vrf $(DESTDIR)$(DOC_LOC)/examples
 
 clean:
 	rm -vrf build
