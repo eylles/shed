@@ -582,6 +582,19 @@ ipcHandler() {
 }
 
 # Return type: void
+#       Usage: nudge
+# --------------------------------------------------
+# this function does not return output whatsoever
+# it nudges the shed daemon by sending USR1 to
+# $shed_pid firing the USR1 trap, interrupting the
+# daemon_cycle wait, which yields control, unblocks
+# instantly and lets the call of ipcHandler to
+# trigger.
+nudge() {
+    kill -USR1 "$shed_pid" 2>/dev/null
+}
+
+# Return type: void
 #       Usage: daemon_cycle
 # --------------------------------------------------
 # this function does not return output whatsoever
@@ -597,7 +610,7 @@ daemon_cycle() {
           work_file="${QUEUE_FILE}.${WORK_COUNTER}.work"
           mv "$QUEUE_FILE" "$work_file"
           msg_log "debug" "nudge main shed process '$shed_pid'"
-          kill -USR1 "$shed_pid"
+          nudge
         fi
       fi
     done
