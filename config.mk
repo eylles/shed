@@ -5,13 +5,13 @@
 # installation prefix
 PREFIX = /usr/local
 # executables location
-BIN_LOC = $(DESTDIR)$(PREFIX)/bin
+BIN_LOC = $(PREFIX)/bin
 # libraries location
-LIB_LOC = $(DESTDIR)$(PREFIX)/lib/shed
+LIB_LOC = $(PREFIX)/lib/shed
 # docs and examples location
-DOC_LOC = $(DESTDIR)$(PREFIX)/share/doc/shed
+DOC_LOC = $(PREFIX)/share/doc/shed
 # manpage location
-MAN_LOC = $(DESTDIR)$(PREFIX)/share/man/man1
+MAN_LOC = $(PREFIX)/share/man/man1
 # shed executable versioned name
 SHED = shed.$(VERSION)
 # shedc executable versioned name
