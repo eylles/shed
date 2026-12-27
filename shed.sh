@@ -451,9 +451,20 @@ if [ "$sessdir" -eq "$_false" ]; then
   msg_log "info" "shed-shallow lockfile '$lockfile' released"
   # exec transient
   if are_exec_perms_correct "$UseTransient" "$UserID"; then
+    # transient is executable and owned by the user
+    # the expected case for a transient script
+    msg_log "info" "shed-shallow executing $UseTransient"
+    exec "$UseTransient"
+  elif are_exec_perms_correct "$UseTransient" "$RootUserID" ; then
+    # transient is executable and owned by root
+    # if the transient script was a symlink to
+    # a transient script like a fallback transient script
     msg_log "info" "shed-shallow executing $UseTransient"
     exec "$UseTransient"
   elif are_exec_perms_correct "$FallbackTransient" "$RootUserID" ; then
+    # fallback transient is executable and owned by root
+    # being in the ShedFallbackConfDir it is expected to be
+    # owned by root
     msg_log "info" "shed-shallow executing $FallbackTransient"
     exec "$FallbackTransient"
   else
