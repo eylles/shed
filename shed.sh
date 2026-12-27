@@ -455,7 +455,7 @@ if [ "$sessdir" -eq "$_false" ]; then
     exec "$UseTransient"
   elif are_exec_perms_correct "$FallbackTransient" "$RootUserID" ; then
     msg_log "info" "shed-shallow executing $FallbackTransient"
-    exec "$UseTransient"
+    exec "$FallbackTransient"
   else
     msg_log "info" "shed-shallow executing $0"
     exec "$0"
