@@ -71,6 +71,119 @@ that i forced myself into writing it.
 > For a deeper breakdown of the non-systemd user-service problem (such as
 PipeWire session lifecycle issues), see [Why SHED?](docs/why_shed.md).
 
+## Usage & CLI (`shedc`)
+
+Add shed as a session for x11 with awesome wm:
+Add the following `shed-awesome.desktop` entry to `/usr/share/xsessions/`
+```ini
+[Desktop Entry]
+Name=shed awesome
+Comment=awesome wm on shed
+Exec=shed
+Type=Application
+Icon=/usr/share/pixmaps/awesome.xpm
+```
+
+Add shed as a session for wayland with sway:
+Add the following `shed-sway.desktop` entry to `/usr/share/wayland-sessions/`
+```ini
+[Desktop Entry]
+Name=shed sway
+Comment=An i3-compatible Wayland compositor on shed
+Exec=shed
+Type=Application
+DesktopNames=sway;wlroots
+```
+
+Once a session is running, `shedc` communicates with the active `shed` daemon
+over `$XDG_RUNTIME_DIR/shed/$SHED_SESSION_PID/socket`:
+
+```
+# Inspect running services and session components
+$ shedc -p status
+STATUS                        SERVICE     PID EXECUTABLE
+ [ + ]               pipewire-daemon    2410 /usr/bin/pipewire
+ [ + ]                pipewire-pulse    2411 /usr/bin/pipewire-pulse
+ [ + ]          pipewire-wireplumber    2412 /usr/bin/wireplumber
+ [ + ]                    compositor    2415 /usr/local/bin/picom
+ [ - ]                  print-applet         /usr/bin/system-config-printer-applet
+STATUS                      COMPONENT     PID EXECUTABLE
+ [ + ]          99x11-window-manager    2398 /usr/bin/awesome
+
+# Restart a misbehaving audio daemon or reload a config via SIGHUP
+$ shedc restart pipewire-wireplumber
+$ shedc hup remapd
+
+# Hot-reload the shed daemon in-place without killing your session
+$ shedc reload
+
+# Query daemon metadata
+$ shedc info
+SESSION=shed_awesome
+DAEMON_PID=3044
+CLIENT_VERSION=v0.3.0-128-g6c27d28
+DAEMON_VERSION=v0.3.0-123-g1107717
+STARTED=2026-12-26-17:52:25
+RUNDIR=/run/user/1000/shed/3044
+SESSION_PID=3044
+XDG_SESSION_ID=1
+XDG_SESSION_TYPE=x11
+XDG_SESSION_DESKTOP=awesome
+XDG_CURRENT_DESKTOP=awesome
+
+# Cleanly terminate all services, components, and exit the session
+$ shedc logout
+```
+
+## Configuration layout
+
+The configuration lives in `${XDG_CONFIG_HOME:-$HOME/.config}/shed/` with system
+wide fallback in `/etc/shed/`, the default configuration uses these dirs as root
+while named session configurations use a subdir with their name:
+
+```
+${XDG_CONFIG_HOME}/shed/
+├── shed.rc          # Opt-in XDG_SESSION_TYPE, XDG_CURRENT_DESKTOP, and user-dir toggles
+├── loglevel.rc      # Daemon logging verbosity (0=off, 1=info, 2=err, 3=debug)
+├── shallow.d/       # *.env files sourced before exec'ing the transient/session leader
+├── env.d/           # *.env files sourced before starting components and services
+├── transient        # Optional executable wrapper (e.g., Wayland compositor or tmux)
+├── components/      # Core session processes (started once, stopped only on logout)
+├── services/        # Managed user daemons & oneshots (start, stop, restart, hup)
+├── shed_awesome/    # example config for the "shed_awesome" x11 session
+│   ├── components
+│   │   └── 99x11-window-manager
+│   ├── env.d
+│   │   ├── x11-tearfree.env
+│   │   └── gnome-keyring.env
+│   ├── services
+│   │   ├── compositor
+│   │   ├── pipewire-daemon
+│   │   ├── pipewire-daemon-pulse
+│   │   ├── pipewire-media-session
+│   │   ├── polkit-agent
+│   │   ├── xscreenlocker
+│   │   └── xsettings-daemon
+│   └── shed.rc
+└── shed_sway/       # example config for the "shed_sway" wayland session
+    ├── components/
+    │   ├── swww
+    │   └── sway-bar
+    ├── env.d/
+    │   └── gnome-keyring.env
+    ├── shallow.d/
+    │   ├── gtk-wayland-backend.env
+    │   ├── qt-wayland-backend.env
+    │   └── java-options.env
+    ├── services/
+    │   ├── pipewire-daemon
+    │   ├── pipewire-daemon-pulse
+    │   ├── pipewire-media-session
+    │   └── polkit-agent
+    ├── shed.rc
+    └── transient·
+```
+
 ## Dependencies & Installation
 
 ### dependencies
@@ -126,14 +239,6 @@ Additional documentation.
   chart.
 
 
-## use the latest release
-
-As of release v0.3.0 there is no reason whatsoever to use older releases, the
-master branch is where development happens, i try to keep it stable but read the
-commit history and know why you want to use the master branch rather than a
-release, always mention if you are using a release tag or the master branch at
-some commit before opening issues.
-
 # LICENSE
 
-All files in the repo are licensed under GPLv3.0 or later
+Licensed under the GNU General Public License version 3.0 or later
