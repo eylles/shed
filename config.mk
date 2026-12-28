@@ -20,3 +20,7 @@ SHEDC = shedc.$(VERSION)
 LIBSHED = libshed.$(VERSION)
 # utils lib versioned name
 UTILS = utils.$(VERSION)
+# bash completion location
+BASH_COMP_LOC = $(PREFIX)/share/bash-completion/completions
+# zsh completion location
+ZSH_COMP_LOC = $(PREFIX)/share/zsh/site-functions
