@@ -362,7 +362,7 @@ show_help() {
   printf '   start    send request to start the session service(s)\n'
   printf '   restart  send term to the session service(s) and then send request to start the service(s)\n'
   printf '   logout   send term to the session services and the xsession process\n'
-  printf '   reload   re-exec shed to run a newe version\n'
+  printf '   reload   re-exec shed to run a newer version\n'
   printf '   relaunch send term to the session services and reload shed\n'
   printf '   info     shows version, pid, session and started date of shed daemon\n'
   printf '   status   shows the status of the desired service'

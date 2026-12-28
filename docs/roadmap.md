@@ -45,11 +45,11 @@ upon "firstrun".
 - [x] implement `NOSTARTALL` property to prevent a service from being started
 when shed reloads or whenever `start_services` is called with "all" arg
 - [x] implement optional integration with `start-stop-daemon`
+- [x] write bash completion scripts
+- [x] write zsh completion scripts
 
 ### pending
 - [ ] implement the `XDG_AUTOSTART` spec and provide the option to start and
       manage services from the autostart as regular ones.
-- [ ] write bash completion scripts
-- [ ] write zsh completion scripts
 - [ ] draw a logo/icon for shed to use in the repo
 
