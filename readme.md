@@ -1,7 +1,7 @@
 # SHED
 
-A generic session process and init-agnostic user services provider.
-
+**Session sHell Execution Daemon** — an init-agnostic session leader and user
+service manager written in portable POSIX `/bin/sh`.
 
 <p align="center">
 <a href="https://github.com/eylles/shed" alt="GitHub"><img src="https://img.shields.io/badge/Github-2B3137?style=for-the-badge&logo=Github&logoColor=FFFFFF"></a>
@@ -15,85 +15,116 @@ A generic session process and init-agnostic user services provider.
 <a href="https://liberapay.com/eylles/donate"><img alt="Donate using Liberapay" src="https://img.shields.io/liberapay/patrons/eylles.svg?logo=liberapay"></a>
 </p>
 
-Follow the shed development and feedback threads:
+Community & development threads:
 <p align="center">
 <a href="https://dev1galaxy.org/viewtopic.php?id=5160"><img src="https://img.shields.io/badge/devuan%20forum-00509F?style=for-the-badge"></a>
 <a href="https://forum.artixlinux.org/index.php/topic,4410.new.html"><img src="https://img.shields.io/badge/artix%20forum-07A1CD?style=for-the-badge"></a>
 <a href="https://devuanusers.com/thread-shed-init-independient-agnostic-user-services--42"><img src="https://img.shields.io/badge/devuan%20users%20forum-800080?style=for-the-badge"></a>
 </p>
 
-## what?
+## Overview
 
-A session process, like lxsession or xfce4-session, plasma-workspace, etc... but
-completely generic, not tied to any toolkit, desktop, windowing system or even
-to a graphical interface at all.
+`shed` replaces desktop-coupled session managers (`xfce4-session`, `lxsession`,
+`gnome-session`) and fragile `.xinitrc` backgrounding chains with a clean,
+declarative user session supervisor.
 
-Session services, are programs that run as part of your graphical session, for
-example in x11 you have the compositor, keyring, maybe a clipboard daemon and
-perhaps pulseaudio or pipewire
+It bootstraps your XDG session environment, manages long-running user daemons
+(`pipewire`, `wireplumber`, `picom`, `polkit`, screen lockers, clipboard
+managers), and tears everything down cleanly on logout—without requiring
+`systemd --user`, D-Bus activation, or a specific display server.
 
 This program is something that should have been written 10, 15 maybe even 20
 years ago by someone much smarter but it was only when i could no longer bear
 the situation of there being no generic program with the capabilites of shed
 that i forced myself into writing it.
 
-## dependencies
+### Key Architectural Highlights
 
-- a posix compatible shell interpreter
-- core unix utilities (date, mkdir, awk, kill, mkfifo, cat)
+* **Zero-Dependency POSIX `/bin/sh`:** Runs cleanly on `dash`, `busybox ash`, or
+  `bash` using only standard core utilities (`awk`, `mkfifo`, `kill`, `date`).
+* **Native X11 & Wayland Support (`shallow` → `transient`):** Bootstraps session
+  variables (`XDG_RUNTIME_DIR`, `XDG_SESSION_ID`) and hands off the
+  session-leader PID via `exec` to a `transient` wrapper (such as `sway` or
+  `tmux`), which then spawns the persistent `shed` supervisor as its child.
+* **Event-Driven Atomic IPC:** Uses a background FIFO reader that atomically
+  renames action queues (`mv queue queue.N.work`) and nudges the main loop via
+  `SIGUSR1`—eliminating polling, busy-waits, and partial-read race conditions.
+* **Components vs. Services Separation:** Core session processes (`components/`,
+  such as your window manager) are shielded from bulk service restarts (`shedc
+  restart all`) and live daemon reloads (`shedc reload`).
+* **Zero-Downtime Hot-Reloads:** `shedc reload` re-executes `shed` in-place
+  under the exact same PID while preserving active session state and running
+  daemons.
+* **Multi-Session Profiles (`SHED_SESSION`):** Run isolated configurations side
+  by side (e.g., `shed shed_awesome` for X11 and `shed shed_sway` for Wayland).
 
+## Why SHED?
 
-## porting
+| Feature | `.xinitrc` / Shell Scripts | `turnstile` | `systemd --user` | `shed` |
+| :--- | :--- | :--- | :--- | :--- |
+| **Init / Service-Manager Agnostic** | Yes | Partial (requires `runit`/`s6`/`dinit`/`openrc`) | No (`systemd` only) | **Yes (100% init-independent)** |
+| **D-Bus Required** | No | Often paired with `dbus` | Mandatory | **No (Zero D-Bus dependency)** |
+| **Runtime Service Control (`start`/`stop`/`hup`)** | No | Via underlying service supervisor | Yes (`systemctl --user`) | **Yes (`shedc`)** |
+| **Wayland & X11 Session Handoff** | Manual | Yes | Yes | **Built-in (`shallow` → `transient`)** |
+| **Service Definition Format** | Ad-hoc shell | Supervisor-specific run scripts | INI unit files | **Flat `KEY=val` text files** |
 
-This program is written to target the widest range of unix-like operating
-systems, altho i lack the knowledge to properly integrate shed into BSD and
-illumos environments wrapper functions are provided in the codebase so that
-adding the corresponding cases should be the only modification of shed needed.
+> For a deeper breakdown of the non-systemd user-service problem (such as
+PipeWire session lifecycle issues), see [Why SHED?](docs/why_shed.md).
+
+## Dependencies & Installation
+
+### dependencies
+
+- posix compatible `/bin/sh` shell interpreter (`dash`, `busybox ash`, `bash`)
+- posix compliant unix utilities (awk, date, kill, mkdir, mkfifo, cat, stat)
+
+### portability
+
+Built primarily on Linux, with OS abstraction wrappers for FreeBSD and other
+Unix-like systems
 
 For details check [PORTING](docs/porting.md)
 
-## why ?
-
-[Why SHED?](docs/why_shed.md)
-
-## Quick start
+### Quick start
 
 ```sh
 git clone https://github.com/eylles/shed
 cd shed
 
-# check and edit the config.mk file as needed
+# Review installation paths in config.mk (defaults to /usr/local)
 make
 make install
 make install-examples
+make install-completions
 ```
 
-Using the default locations you should get a series of examples for either x11
-or wayland sessions at `/usr/local/share/doc/shed/examples`, take them as
-inspiration, the shed_awesome and the xsession shed-awesome.desktop are the
-example x11 files, the shed_sway and the wayland-session shed-sway.desktop are
-the example wayland files.
-
-the shed files go in `$XDG_CONFIG_HOME/shed/`, the xsession file goes into
-`/usr/share/xsessions/`, the wayland session files goes into
-`/usr/share/wayland-sessions/`
+Complete X11 (shed_awesome) and Wayland (shed_sway) reference configurations
+along with `/usr/share/xsessions` and `/usr/share/wayland-sessions` `.desktop`
+entries are installed to `$(PREFIX)/share/doc/shed/examples`
 
 you can figure out the rest, i believe in you!
 
 
 ## ROADMAP
 
-Check the shed [Roadmap](docs/roadmap.md)
+Completed milestones and planned features [Roadmap](docs/roadmap.md)
 
 ## Contributing
 
-Check the [CONTRIBUTING](CONTRIBUTING.md) guidelines first and please follow
-them, if you want to contribute code be sure to read the
-[architecture](docs/architecture.md) as well as the
-[how it works](docs/how_it_works.md) documents, if leveraging the capabilities
-of AI tools please direct your tool of choice to take into consideration the
-previously mentioned documents as well as the [internals](docs/internals.md)
-document.
+For issue reporting, PR conventions and AI disclosure check the
+[CONTRIBUTING](CONTRIBUTING.md) guidelines.
+
+## Documentation
+
+Additional documentation.
+
+[how it works](docs/how_it_works.md) - session life cycle, service properties
+  and session setting.
+[architecture](docs/architecture.md) - `shallow` and `transient` execution
+  phases, session flow.
+[internals](docs/internals.md) - env var propagation and runtime invariants
+  chart.
+
 
 ## use the latest release
 
