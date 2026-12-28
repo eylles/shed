@@ -81,34 +81,34 @@ something like so:
 shed/
 ├── shed_awesome/
 │   ├── components
-│   │   └── 99x11-window-manager
+│   │   └── 99x11-window-manager
 │   ├── env.d
-│   │   ├── x11-tearfree.env
-│   │   └── gnome-keyring.env
+│   │   ├── x11-tearfree.env
+│   │   └── gnome-keyring.env
 │   ├── services
-│   │   ├── compositor
-│   │   ├── pipewire-daemon
-│   │   ├── pipewire-daemon-pulse
-│   │   ├── pipewire-media-session
-│   │   ├── polkit-agent
-│   │   ├── xscreenlocker
-│   │   └── xsettings-daemon
+│   │   ├── compositor
+│   │   ├── pipewire-daemon
+│   │   ├── pipewire-daemon-pulse
+│   │   ├── pipewire-media-session
+│   │   ├── polkit-agent
+│   │   ├── xscreenlocker
+│   │   └── xsettings-daemon
 │   └── shed.rc
 └── shed_sway/
     ├── components/
-    │   ├── swww
-    │   └── sway-bar
+    │   ├── swww
+    │   └── sway-bar
     ├── env.d/
-    │   └── gnome-keyring.env
+    │   └── gnome-keyring.env
     ├── shallow.d/
-    │   ├── gtk-wayland-backend.env
-    │   ├── qt-wayland-backend.env
-    │   └── java-options.env
+    │   ├── gtk-wayland-backend.env
+    │   ├── qt-wayland-backend.env
+    │   └── java-options.env
     ├── services/
-    │   ├── pipewire-daemon
-    │   ├── pipewire-daemon-pulse
-    │   ├── pipewire-media-session
-    │   └── polkit-agent
+    │   ├── pipewire-daemon
+    │   ├── pipewire-daemon-pulse
+    │   ├── pipewire-media-session
+    │   └── polkit-agent
     ├── shed.rc
     └── transient·
 ```
